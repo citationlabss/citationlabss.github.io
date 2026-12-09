@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citation Labs</title>
+<meta name="description" content="Citation Labs is a research group at Tumkur University studying citations, altmetrics, citation context, citation inequality and research evaluation.">
+<meta name="google-site-verification" content="7EhqppXeh5XdYxDlErko7S_jLUTGKLrAIpsXp9BoR8M" />
+<meta property="og:title" content="Citation Labs">
+<meta property="og:description" content="A research group at Tumkur University studying citations and scholarly communication.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16233F;
+  --navy:#2C4470;
+  --muted:#5B6577;
+  --rule:#DCE1E9;
+  --surface:#F2F4F8;
+  --paper:#FFFFFF;
+  --gold:#B08A3E;
+  --gold-soft:#F3EBDA;
+  --serif:'Source Serif 4', Georgia, serif;
+  --sans:'Source Sans 3', -apple-system, 'Segoe UI', sans-serif;
+  --wrap:1120px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+a{color:var(--navy);text-decoration-thickness:1px;text-underline-offset:3px;}
+a:hover{color:var(--gold);}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px;}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+
+/* ---------- Navigation ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:60px;}
+.brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;margin-right:auto;}
+.nav-links{display:flex;gap:24px;font-family:var(--sans);font-size:15px;}
+.nav-links a{color:var(--muted);text-decoration:none;}
+.nav-links a:hover{color:var(--ink);}
+.search{position:relative;font-family:var(--sans);}
+.search input{width:200px;font:inherit;font-size:14px;padding:7px 12px 7px 32px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--ink);}
+.search input:focus{outline:none;border-color:var(--navy);background:#fff;}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);}
+@media (max-width:760px){
+  .nav .wrap{gap:14px;padding:0 16px;}
+  .nav-links{display:none;}
+  .search{flex:1;max-width:220px;}
+  .search input{width:100%;}
+}
+
+/* ---------- Hero ---------- */
+.hero{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,var(--surface),var(--paper) 70%);}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center;padding-top:56px;padding-bottom:40px;}
+.hero h1{font-size:clamp(38px,5.4vw,60px);line-height:1.05;letter-spacing:-.02em;margin:0 0 22px;font-weight:700;}
+.hero .lede{font-size:20px;line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:30em;}
+.hero .facts{font-family:var(--sans);font-size:15px;color:var(--muted);margin:0;}
+.hero .facts strong{color:var(--ink);font-weight:600;}
+.map-wrap{position:relative;}
+#map{width:100%;height:auto;display:block;overflow:visible;}
+#map .edge{stroke:#B9C3D3;stroke-width:1;fill:none;transition:stroke .2s,opacity .2s;}
+#map .paper{fill:var(--navy);transition:fill .2s,opacity .2s;cursor:pointer;}
+#map .lab circle{fill:#fff;stroke:var(--gold);stroke-width:2.5;transition:fill .2s;}
+#map .lab.hub circle{fill:var(--gold-soft);}
+#map .spoke{stroke:var(--gold);stroke-width:1;stroke-dasharray:3 5;opacity:.45;fill:none;transition:opacity .2s;}
+#map.focused .spoke{opacity:.08;}
+#map .spoke.on{opacity:.9;}
+#map .lab text{font-family:var(--sans);font-size:13.5px;fill:var(--ink);font-weight:500;}
+#map .lab{cursor:pointer;}
+#map .lab:focus{outline:none;}
+#map .lab:focus-visible circle,#map .lab:hover circle{fill:var(--gold);}
+#map.focused .edge{opacity:.15;}
+#map.focused .paper{opacity:.2;}
+#map.focused .lab text{fill:var(--muted);}
+#map .edge.on{opacity:1;stroke:var(--gold);stroke-width:1.6;}
+#map .paper.on{opacity:1;fill:var(--ink);}
+#map.focused .lab.on text{fill:var(--ink);font-weight:600;}
+#map .edge.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s cubic-bezier(.3,.6,.2,1) forwards;animation-delay:var(--d);}
+@keyframes draw{to{stroke-dashoffset:0;}}
+@media (prefers-reduced-motion: reduce){ #map .edge.draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0;} }
+.map-caption{font-family:var(--sans);font-size:14px;color:var(--muted);min-height:3em;margin:6px 0 0;text-align:center;}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:36px;gap:16px;}
+}
+@media (max-width:600px){
+  .map-wrap{margin:0 -12px;}
+  #map .lab text{font-size:18px;}
+}
+
+/* ---------- Sections ---------- */
+section.block{padding:64px 0;border-bottom:1px solid var(--rule);scroll-margin-top:60px;}
+section.block > .wrap > h2{font-size:30px;letter-spacing:-.01em;margin:0 0 6px;font-weight:700;}
+.section-intro{color:var(--muted);margin:0 0 32px;max-width:40em;}
+
+/* Research area highlight */
+.highlight{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 56px;padding:0 0 32px;margin:0 0 28px;border-bottom:1px solid var(--rule);}
+.highlight h2{font-size:34px;letter-spacing:-.01em;margin:0;line-height:1.15;grid-column:1/-1;}
+.highlight h2:focus{outline:none;}
+.highlight .desc{margin:0;font-size:19px;line-height:1.6;color:var(--ink);max-width:34em;}
+.highlight dl{margin:4px 0 0;font-family:var(--sans);font-size:15px;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-content:start;}
+.highlight dt{color:var(--muted);}
+.highlight dd{margin:0;color:var(--ink);}
+.highlight dd button{font:inherit;color:var(--navy);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;}
+.highlight dd button:hover{color:var(--gold);}
+.highlight .back{margin-top:22px;font-family:var(--sans);font-size:15px;background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 14px;cursor:pointer;color:var(--ink);}
+.highlight .back:hover{border-color:var(--navy);}
+@media (max-width:760px){
+  .highlight{grid-template-columns:1fr;} .highlight h2{font-size:28px;}
+  .highlight .hl-main{display:contents;}
+  .highlight .back{order:3;margin-top:0;justify-self:start;}
+}
+
+/* Publications */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px;font-family:var(--sans);}
+.chip{font:inherit;font-size:14px;padding:6px 13px;border-radius:999px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer;}
+.chip:hover{border-color:var(--navy);}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+.chip .n{color:var(--muted);margin-left:4px;}
+.chip[aria-pressed="true"] .n{color:#C9D2E3;}
+.year{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:0 0 8px;}
+.year h3{margin:0;font-size:40px;font-weight:400;color:var(--gold);line-height:1;padding-top:18px;font-variant-numeric:lining-nums;}
+.year h3 span{position:sticky;top:84px;}
+.pubs{list-style:none;margin:0;padding:0;}
+.pub{padding:18px 0 20px;border-bottom:1px solid var(--rule);max-width:46em;}
+.pub:last-child{border-bottom:0;}
+.pub-title{font-size:19px;font-weight:600;line-height:1.35;margin:0 0 6px;}
+.pub-title a{color:var(--ink);text-decoration:none;}
+.pub-title a:hover{color:var(--navy);text-decoration:underline;}
+.pub-authors{margin:0;font-size:16px;color:var(--muted);}
+.pub-authors b{color:var(--ink);font-weight:600;}
+.pub-source{margin:2px 0 0;font-size:16px;color:var(--muted);}
+.pub-source a{font-family:var(--sans);font-size:14px;margin-left:6px;}
+.pub-tags{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;font-family:var(--sans);}
+.tag{font:inherit;font-size:13px;padding:2px 9px;border-radius:4px;background:var(--surface);color:var(--navy);border:0;cursor:pointer;}
+.tag:hover{background:var(--gold-soft);color:var(--ink);}
+.empty{color:var(--muted);font-style:italic;}
+@media (max-width:640px){
+  .year{grid-template-columns:1fr;gap:0;}
+  .year h3{font-size:30px;padding-top:24px;}
+}
+
+/* Team */
+.team-group + .team-group{margin-top:44px;}
+.team-group > h3{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--muted);margin:0 0 18px;}
+.people{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 32px;}
+.person{display:flex;gap:16px;align-items:center;}
+.person img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center top;flex-shrink:0;background:var(--surface);}
+.person .name{font-size:18px;font-weight:600;margin:0;line-height:1.3;}
+.person .role{font-family:var(--sans);font-size:14px;color:var(--muted);margin:2px 0 6px;}
+.person .links{font-family:var(--sans);font-size:14px;display:flex;gap:14px;margin:0;}
+.person.lead{grid-column:1/-1;gap:28px;}
+.person.lead img{width:132px;height:132px;}
+.person.lead .name{font-size:24px;}
+.person.lead .role{font-size:15px;}
+.is-hidden{display:none !important;}
+.no-results{display:none;padding:28px 0 0;color:var(--muted);font-style:italic;}
+.no-results.show{display:block;}
+
+/* Footer */
+footer{padding:40px 0 56px;font-family:var(--sans);font-size:14px;color:var(--muted);}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+footer a{color:var(--muted);}
+/* Phones: area buttons in one row that scrolls sideways */
+@media (max-width:760px){
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -28px 28px;padding:2px 28px 6px;scrollbar-width:none;}
+  .filters::-webkit-scrollbar{display:none;}
+  .chip{white-space:nowrap;flex-shrink:0;}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">Citation Labs</a>
+    <div class="nav-links">
+      <a href="#top">Research map</a>
+      <a href="#publications">Publications</a>
+      <a href="#team">Team</a>
+    </div>
+    <form class="search" role="search" id="search-form" autocomplete="off">
+      <label class="sr-only" for="search">Search papers and people</label>
+      <input type="search" id="search" placeholder="Search papers, people">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke-width="2" stroke-linecap="round"/></svg>
+    </form>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Citation Labs</h1>
+      <p class="lede">We are a team of researchers at Tumkur University with a special interest in citation-related studies. We investigate how scholarly work is cited, discussed, measured and evaluated.</p>
+      <p class="facts" id="facts">&nbsp;</p>
+    </div>
+    <div class="map-wrap">
+      <svg id="map" viewBox="0 0 640 520" role="img" aria-labelledby="map-title">
+        <title id="map-title">Map of our research: each dot is a paper, linked to the research areas it belongs to.</title>
+      </svg>
+      <p class="map-caption" id="map-caption" aria-live="polite">Each dot is one of our papers, linked to its research areas. Select an area to see what we do there.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="block" id="publications">
+    <div class="wrap">
+      <div id="lab-highlight" class="highlight" hidden></div>
+      <div id="pub-heading">
+        <h2>Publications</h2>
+        <p class="section-intro">Select a research area on the map or below to see its work. Names of lab members are in bold.</p>
+      </div>
+      <div class="filters" id="filters" aria-label="Filter by research area"></div>
+      <div id="pub-list"><p class="empty">Loading publications…</p></div>
+      <p class="no-results" id="pub-none">No publications match. Clear the search or choose another area.</p>
+    </div>
+  </section>
+
+  <section class="block" id="team">
+    <div class="wrap">
+      <h2>Team</h2>
+      <p class="section-intro">Faculty, research scholars and students at Tumkur University.</p>
+
+      <div class="team-group">
+        <ul class="people">
+          <li class="person lead">
+            <img src="images/team/rupesh.jpeg" alt="Rupesh Kumar A" loading="lazy">
+            <div>
+              <p class="name">Rupesh Kumar A</p>
+              <p class="role">Associate Professor, Tumkur University</p>
+              <p class="links"><a href="https://orcid.org/0000-0001-8787-6416">ORCID</a><a href="https://scholar.google.com/citations?user=QShVeuIAAAAJ&amp;hl=en">Google Scholar</a></p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="team-group">
+        <h3>Research scholars</h3>
+        <ul class="people">
+          <li class="person"><img src="images/team/devanath.jpeg" alt="Devanath P R" loading="lazy"><div>
+            <p class="name">Devanath P R</p><p class="role">Research Scholar</p>
+            <p class="links"><a href="https://orcid.org/0000-0002-0185-7108">ORCID</a><a href="https://scholar.google.com/citations?hl=en&amp;user=OEaPe3gAAAAJ">Scholar</a></p></div></li>
+          <li class="person"><img src="images/team/sandra.jpeg" alt="Sandra M K" loading="lazy"><div>
+            <p class="name">Sandra M K</p><p class="role">Research Scholar</p>
+            <p class="links"><a href="https://orcid.org/0009-0001-2492-4406">ORCID</a><a href="https://scholar.google.com/citations?user=s4H8clQAAAAJ&amp;hl=en">Scholar</a></p></div></li>
+          <li class="person"><img src="images/team/simya.jpeg" alt="Simya K" loading="lazy"><div>
+            <p class="name">Simya K</p><p class="role">Research Scholar</p>
+            <p class="links"><a href="https://orcid.org/0009-0008-4297-2138">ORCID</a><a href="https://scholar.google.com/citations?user=PVEmI6UAAAAJ&amp;hl=en">Scholar</a></p></div></li>
+          <li class="person"><img src="images/team/mahesh.jpeg" alt="Mahesh M S" loading="lazy"><div>
+            <p class="name">Mahesh M S</p><p class="role">Research Scholar</p>
+            <p class="links"><a href="https://orcid.org/0000-0003-1099-9367">ORCID</a><a href="https://scholar.google.com/citations?user=JKbhQmUAAAAJ&amp;hl=en">Scholar</a></p></div></li>
+          <li class="person"><img src="images/team/sadhana.jpeg" alt="Sadhana P Naik" loading="lazy"><div>
+            <p class="name">Sadhana P Naik</p><p class="role">Research Scholar</p></div></li>
+        </ul>
+      </div>
+
+      <div class="team-group">
+        <h3>Students</h3>
+        <ul class="people">
+          <li class="person"><img src="images/team/vinutha.jpeg" alt="Vinutha D" loading="lazy"><div>
+            <p class="name">Vinutha D</p><p class="role">Student</p>
+            <p class="links"><a href="https://orcid.org/0009-0004-4203-4687">ORCID</a></p></div></li>
+          <li class="person"><img src="images/team/soujanya.jpeg" alt="Soujanya M" loading="lazy"><div>
+            <p class="name">Soujanya M</p><p class="role">Student</p>
+            <p class="links"><a href="https://orcid.org/0009-0009-9348-9258">ORCID</a><a href="https://scholar.google.com/citations?user=zA-lGggAAAAJ&amp;hl=en">Scholar</a></p></div></li>
+          <li class="person"><img src="images/team/williams.jpeg" alt="Williams Demello" loading="lazy"><div>
+            <p class="name">Williams Demello</p><p class="role">Student</p>
+            <p class="links"><a href="https://orcid.org/0009-0002-3409-3682">ORCID</a><a href="https://scholar.google.com/citations?user=Isb_pNcAAAAJ&amp;hl=en">Scholar</a></p></div></li>
+        </ul>
+      </div>
+      <p class="no-results" id="team-none">No team members match your search.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Citation Labs, Tumkur University</span>
+    <span>&copy; 2026 Citation Labs</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Research areas. Ids must match the "labs" values in data/publications.json.
+  // "short" is the label on the map; "desc" is shown when the area is selected.
+  // Interdisciplinarity is the hub in the centre of the map: it is linked to
+  // every other area and lists all papers that span two or more areas.
+  const HUB = 'interdisciplinarity';
+  const LABS = [
+    { id:'altmetrics', name:'Altmetrics', short:'Altmetrics',
+      desc:'Alternative signals of research attention and engagement, such as social media mentions, news coverage, policy citations and online discussion, and how they relate to traditional impact measures.' },
+    { id:'context', name:'Citation context analysis', short:'Citation context',
+      desc:'The text around citations, and what it reveals about why authors cite the work they do: supportive, contrasting and background references.' },
+    { id:'inequality', name:'Citation inequality, concentration and skewness', short:'Citation inequality',
+      desc:'How unevenly citations are spread across papers, authors and institutions, and what that concentration means for how science is evaluated.' },
+    { id:'trends', name:'Citation trends', short:'Citation trends',
+      desc:'How citation patterns change over time across fields, document types and venues, and what that says about shifting norms of recognition.' },
+    { id:'content', name:'Content analysis', short:'Content analysis',
+      desc:'The substance of scholarly texts themselves: structure, language and topics, and how content relates to how often a paper is cited.' },
+    { id:'conventional', name:'Conventional citation impact metrics', short:'Impact metrics',
+      desc:'Citation counts, the h-index, journal impact factors and related indicators: their strengths, limits and appropriate use.' },
+    { id:'evaluation', name:'Research evaluation', short:'Research evaluation',
+      desc:'How individuals, departments and institutions are assessed with citation-based and complementary evidence, toward fairer, context-aware practice.' },
+    { id:'retractions', name:'Research ethics and integrity', short:'Ethics and integrity',
+      desc:'The afterlife of retracted publications: how often and why they keep being cited, and what that means for the scholarly record.' },
+    { id:HUB, name:'Interdisciplinarity', short:'Interdisciplinarity',
+      desc:'How research draws on and contributes across disciplines. It runs through all of our work: the papers listed here combine two or more of our research areas.' }
+  ];
+  const LAB_BY_ID = Object.fromEntries(LABS.map(l => [l.id, l]));
+  const RING = LABS.filter(l => l.id !== HUB);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smooth = reduceMotion ? 'auto' : 'smooth';
+
+  const state = { pubs: [], lab: null, q: '', counts: {} };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function norm(s){ return String(s || '').toLowerCase().replace(/[.,]/g,'').replace(/\s+/g,' ').trim(); }
+  function plural(n, w){ return `${n} ${w}${n === 1 ? '' : 's'}`; }
+
+  // Which areas a paper belongs to, including the interdisciplinarity hub
+  // for papers that combine two or more areas.
+  function areasOf(p){
+    const ids = (p.labs || []).filter(id => LAB_BY_ID[id]);
+    const ring = ids.filter(id => id !== HUB);
+    if (ring.length >= 2 && !ids.includes(HUB)) ids.push(HUB);
+    return ids;
+  }
+
+  // Lab members, read from the Team section, so author names can be bolded.
+  const memberNames = Array.from(document.querySelectorAll('.person .name')).map(n => n.textContent.trim());
+  function memberFor(author){
+    const a = norm(author);
+    if (a.length <= 3) return null;
+    return memberNames.find(m => { const n = norm(m); return n === a || n.startsWith(a + ' ') || a.startsWith(n + ' '); }) || null;
+  }
+
+  /* ---------------- Publications ---------------- */
+  function pubMatches(p){
+    if (state.lab && !p.areas.includes(state.lab)) return false;
+    if (!state.q) return true;
+    return norm([p.title, (p.authors || []).join(' '), p.venue, p.year, p.doi].join(' ')).includes(norm(state.q));
+  }
+
+  function renderPub(p){
+    const authors = (p.authors || []).map(a => memberFor(a) ? `<b>${esc(a)}</b>` : esc(a)).join(', ');
+    const title = p.url ? `<a href="${esc(p.url)}">${esc(p.title)}</a>` : esc(p.title);
+    const source = [p.venue ? `<i>${esc(p.venue)}</i>` : '', esc(p.year || '')].filter(Boolean).join(', ');
+    const doi = p.doi ? `<a href="https://doi.org/${esc(p.doi)}">doi:${esc(p.doi)}</a>` : '';
+    const tags = p.areas.filter(id => id !== HUB && id !== state.lab)
+      .map(id => `<button type="button" class="tag" data-lab="${id}">${esc(LAB_BY_ID[id].name)}</button>`).join('');
+    return `<li class="pub">
+      <p class="pub-title">${title}</p>
+      ${authors ? `<p class="pub-authors">${authors}</p>` : ''}
+      <p class="pub-source">${source}${doi}</p>
+      ${tags ? `<div class="pub-tags">${tags}</div>` : ''}
+    </li>`;
+  }
+
+  function renderPubs(){
+    const list = document.getElementById('pub-list');
+    const shown = state.pubs.filter(pubMatches);
+    const byYear = {};
+    shown.forEach(p => { (byYear[p.year || 'Undated'] = byYear[p.year || 'Undated'] || []).push(p); });
+    const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+    list.innerHTML = years.map(y => `<section class="year" aria-label="${esc(y)}">
+        <h3><span>${esc(y)}</span></h3>
+        <ol class="pubs">${byYear[y].map(renderPub).join('')}</ol>
+      </section>`).join('');
+    document.getElementById('pub-none').classList.toggle('show', !shown.length);
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String((c.dataset.lab || null) === state.lab)));
+    return shown.length;
+  }
+
+  function renderFilters(){
+    const chips = [`<button type="button" class="chip" data-lab="">All<span class="n">${state.pubs.length}</span></button>`]
+      .concat(LABS.filter(l => state.counts[l.id]).map(l =>
+        `<button type="button" class="chip" data-lab="${l.id}">${esc(l.name)}<span class="n">${state.counts[l.id]}</span></button>`));
+    document.getElementById('filters').innerHTML = chips.join('');
+  }
+
+  /* ---------------- Area highlight ---------------- */
+  function renderHighlight(){
+    const box = document.getElementById('lab-highlight');
+    const heading = document.getElementById('pub-heading');
+    if (!state.lab){ box.hidden = true; heading.hidden = false; return; }
+    const lab = LAB_BY_ID[state.lab];
+    const pubs = state.pubs.filter(p => p.areas.includes(lab.id));
+    const years = pubs.map(p => +p.year).filter(Boolean);
+    const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)} to ${Math.max(...years)}`) : '';
+
+    const people = [];
+    pubs.forEach(p => (p.authors || []).forEach(a => { const m = memberFor(a); if (m && !people.includes(m)) people.push(m); }));
+
+    let related;
+    if (lab.id === HUB){
+      related = RING.filter(l => state.counts[l.id]).map(l => [l.id, pubs.filter(p => p.areas.includes(l.id)).length]).filter(r => r[1]);
+    } else {
+      const c = {};
+      pubs.forEach(p => p.areas.forEach(id => { if (id !== lab.id && id !== HUB) c[id] = (c[id] || 0) + 1; }));
+      related = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      if (pubs.some(p => p.areas.includes(HUB))) related.push([HUB, pubs.filter(p => p.areas.includes(HUB)).length]);
+    }
+    const relatedHtml = related.map(([id, n]) =>
+      `<button type="button" data-lab="${id}">${esc(LAB_BY_ID[id].name)}</button> (${n})`).join(', ');
+
+    box.innerHTML = `
+      <h2 tabindex="-1">${esc(lab.name)}</h2>
+      <div class="hl-main">
+        <p class="desc">${esc(lab.desc)}</p>
+        <button type="button" class="back" data-lab="">Show all publications</button>
+      </div>
+      <dl>
+        <dt>Papers</dt><dd>${pubs.length ? plural(pubs.length, 'paper') + (span ? `, ${span}` : '') : 'None yet'}</dd>
+        ${people.length ? `<dt>Researchers</dt><dd>${people.map(esc).join(', ')}</dd>` : ''}
+        ${relatedHtml ? `<dt>${lab.id === HUB ? 'Areas linked' : 'Combined with'}</dt><dd>${relatedHtml}</dd>` : ''}
+      </dl>`;
+    box.hidden = false;
+    heading.hidden = true;
+  }
+
+  function setLab(id, scroll){
+    state.lab = id || null;
+    renderHighlight();
+    renderPubs();
+    highlightMap(state.lab);
+    caption.textContent = state.lab ? labCaption(state.lab) : defaultCaption;
+    history.replaceState(null, '', state.lab ? '#' + state.lab : location.pathname + location.search);
+    if (scroll){
+      document.getElementById('publications').scrollIntoView({ behavior: smooth });
+      const h = document.querySelector('#lab-highlight h2');
+      if (h) h.focus({ preventScroll: true });
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.chip, .tag, #lab-highlight [data-lab]');
+    if (!t) return;
+    setLab(t.dataset.lab, !t.classList.contains('chip'));
+  });
+
+  /* ---------------- Research map (hero) ---------------- */
+  const SVG = 'http://www.w3.org/2000/svg';
+  const map = document.getElementById('map');
+  const caption = document.getElementById('map-caption');
+  const defaultCaption = caption.textContent;
+  const CX = 320, CY = 260;
+  // Smaller ring on phones so the (larger) labels fit inside the frame.
+  const R = window.matchMedia('(max-width:600px)').matches ? 122 : 190;
+  const HUB_CLEAR = R * 0.24; // keep paper dots clear of the centre node
+
+  function el(name, attrs){
+    const n = document.createElementNS(SVG, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function hash(s){ let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+  function nodeR(n){ return 6 + Math.min(n, 10) * 0.7; }
+
+  function drawMap(){
+    const counts = state.counts;
+    const pos = {};
+    RING.forEach((l, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / RING.length;
+      pos[l.id] = { a, x: CX + R * Math.cos(a), y: CY + R * Math.sin(a) };
+    });
+    pos[HUB] = { a: Math.PI / 2, x: CX, y: CY };
+
+    const spokes = el('g', {}), edges = el('g', {}), dots = el('g', {}), labs = el('g', {});
+    map.append(spokes, edges, dots, labs);
+
+    // Interdisciplinarity is linked to every other area.
+    RING.forEach(l => spokes.append(el('line', { x1: CX, y1: CY, x2: pos[l.id].x, y2: pos[l.id].y, class: 'spoke', 'data-lab': l.id })));
+
+    state.pubs.forEach((p, i) => {
+      const ids = p.areas.filter(id => id !== HUB);
+      if (!ids.length) return;
+      let vx = 0, vy = 0;
+      ids.forEach(id => { vx += Math.cos(pos[id].a); vy += Math.sin(pos[id].a); });
+      vx /= ids.length; vy /= ids.length;
+      const pull = ids.length === 1 ? 0.6 : 0.78;
+      let x = CX + vx * R * pull + (hash(p.key || p.title) - 0.5) * R * 0.37;
+      let y = CY + vy * R * pull + (hash((p.title || '') + 'y') - 0.5) * R * 0.37;
+      const d = Math.hypot(x - CX, y - CY);
+      if (d < HUB_CLEAR){ const k = HUB_CLEAR / (d || 1); x = CX + (x - CX || 1) * k; y = CY + (y - CY) * k; }
+      ids.forEach(id => {
+        const len = Math.hypot(pos[id].x - x, pos[id].y - y);
+        const line = el('line', { x1: x, y1: y, x2: pos[id].x, y2: pos[id].y, class: 'edge' + (reduceMotion ? '' : ' draw'), 'data-lab': id, 'data-multi': ids.length > 1 ? '1' : '' });
+        line.style.setProperty('--len', len.toFixed(1));
+        line.style.setProperty('--d', (i * 45) + 'ms');
+        edges.append(line);
+      });
+      const dot = el('circle', { cx: x, cy: y, r: 4.5, class: 'paper', 'data-labs': p.areas.join(' ') });
+      dot.addEventListener('mouseenter', () => { caption.textContent = `${p.title} (${p.year || 'n.d.'})`; });
+      dot.addEventListener('mouseleave', () => { caption.textContent = state.lab ? labCaption(state.lab) : defaultCaption; });
+      dot.addEventListener('click', () => { if (p.url) window.open(p.url, '_blank', 'noopener'); });
+      dots.append(dot);
+    });
+
+    LABS.forEach(l => {
+      const { a, x, y } = pos[l.id];
+      const n = counts[l.id] || 0;
+      const isHub = l.id === HUB;
+      const g = el('g', { class: 'lab' + (isHub ? ' hub' : ''), 'data-lab': l.id, tabindex: 0, role: 'button',
+                          'aria-label': `${l.name}: ${plural(n, 'publication')}` });
+      const r = isHub ? 11 : nodeR(n);
+      g.append(el('circle', { cx: x, cy: y, r }));
+      let t;
+      if (isHub){
+        // Label sits on a white backing so it stays readable over the lines.
+        t = el('text', { x, y: y + r + 18, 'text-anchor': 'middle' });
+        t.setAttribute('paint-order', 'stroke');
+        t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '5'); t.setAttribute('stroke-linejoin', 'round');
+      } else {
+        const c = Math.cos(a), s = Math.sin(a);
+        const anchor = Math.abs(c) < 0.25 ? 'middle' : (c > 0 ? 'start' : 'end');
+        const off = 10 + r;
+        t = el('text', { x: x + c * off, y: y + s * off + (Math.abs(s) > 0.9 ? (s > 0 ? 10 : -2) : 4), 'text-anchor': anchor });
+      }
+      t.textContent = l.short;
+      g.append(t);
+      g.addEventListener('mouseenter', () => { highlightMap(l.id); caption.textContent = labCaption(l.id); });
+      g.addEventListener('mouseleave', () => { highlightMap(state.lab); caption.textContent = state.lab ? labCaption(state.lab) : defaultCaption; });
+      g.addEventListener('click', () => setLab(l.id, true));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLab(l.id, true); } });
+      labs.append(g);
+    });
+  }
+
+  function labCaption(id){
+    const n = state.counts[id] || 0;
+    return n ? `${LAB_BY_ID[id].name}: ${plural(n, 'publication')}. Select to see this area.`
+             : `${LAB_BY_ID[id].name}: no publications yet.`;
+  }
+
+  function highlightMap(id){
+    const hub = id === HUB;
+    map.classList.toggle('focused', !!id);
+    map.querySelectorAll('.edge').forEach(e => e.classList.toggle('on', !!id && (e.dataset.lab === id || (hub && e.dataset.multi === '1'))));
+    map.querySelectorAll('.spoke').forEach(s => s.classList.toggle('on', hub || s.dataset.lab === id));
+    map.querySelectorAll('.paper').forEach(d => d.classList.toggle('on', !!id && d.dataset.labs.split(' ').includes(id)));
+    map.querySelectorAll('.lab').forEach(g => g.classList.toggle('on', g.dataset.lab === id || hub));
+  }
+  /* ---------------- Search ---------------- */
+  const input = document.getElementById('search');
+  function applySearch(){
+    state.q = input.value.trim();
+    const n = renderPubs();
+    let anyPerson = false;
+    document.querySelectorAll('.person').forEach(p => {
+      const hit = !state.q || norm(p.textContent).includes(norm(state.q));
+      p.classList.toggle('is-hidden', !hit);
+      if (hit) anyPerson = true;
+    });
+    document.querySelectorAll('.team-group').forEach(g => g.classList.toggle('is-hidden', !g.querySelector('.person:not(.is-hidden)')));
+    document.getElementById('team-none').classList.toggle('show', !anyPerson);
+    return { n, anyPerson };
+  }
+  input.addEventListener('input', applySearch);
+  document.getElementById('search-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = applySearch();
+    document.getElementById(r.n || !r.anyPerson ? 'publications' : 'team').scrollIntoView({ behavior: smooth });
+  });
+
+  /* ---------------- Load ---------------- */
+  fetch('data/publications.json', { cache: 'no-cache' })
+    .then(r => r.json())
+    .then(data => {
+      state.pubs = (data.publications || [])
+        .map(p => Object.assign({}, p, { areas: areasOf(p) }))
+        .filter(p => p.areas.length)
+        .sort((a, b) => String(b.year || '').localeCompare(String(a.year || '')) || String(a.title).localeCompare(String(b.title)));
+      state.pubs.forEach(p => p.areas.forEach(id => { state.counts[id] = (state.counts[id] || 0) + 1; }));
+
+      const years = state.pubs.map(p => +p.year).filter(Boolean);
+      const activeAreas = LABS.filter(l => state.counts[l.id]).length;
+      document.getElementById('facts').innerHTML =
+        `<strong>${plural(state.pubs.length, 'publication')}</strong> across <strong>${activeAreas} research areas</strong>` +
+        (years.length ? ` since ${Math.min(...years)}.` : '.');
+
+      renderFilters();
+      drawMap();
+
+      // Old links like citationlabss.github.io/#altmetrics open that area.
+      const h = location.hash.slice(1);
+      if (LAB_BY_ID[h]) setLab(h, true);
+      else {
+        renderPubs();
+        if (h) { const t = document.getElementById(h); if (t) t.scrollIntoView(); }
+      }
+    })
+    .catch(err => {
+      console.warn('Could not load publications:', err);
+      document.getElementById('pub-list').innerHTML = '<p class="empty">Publications could not be loaded. Refresh the page to try again.</p>';
+    });
+})();
+</script>
+</body>
+</html>
