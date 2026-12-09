@@ -94,6 +94,17 @@ problem (usually a missing or extra comma) or which entry is a
 duplicate. You can run the same check locally with
 `python scripts/validate.py`.
 
+## Search engines (Google)
+
+The publication list, the "N publications" line and the team details
+(as structured data) are written straight into `index.html` by
+`scripts/build_static.py`, so Google can read every paper title without
+running JavaScript. The workflows run it automatically whenever
+publications change — including hand edits to `publications.json` — and
+also refresh `sitemap.xml`. Don't edit the parts of `index.html` between
+the `<!-- PUBLICATIONS:START -->`, `FACTS` and `JSONLD` markers by hand;
+they get overwritten.
+
 ## Files
 
 ```
@@ -103,6 +114,8 @@ scripts/pubs.py                             shared helpers (lab list, checks)
 scripts/add_from_issue.py                   used by the issue form
 scripts/fetch_orcid.py                      the ORCID sync
 scripts/validate.py                         the data check
+scripts/build_static.py                     writes the list into index.html for Google
+robots.txt, sitemap.xml                     tell search engines what to index
 scripts/orcid.json                          which ORCID profile(s) to sync
 .github/ISSUE_TEMPLATE/add-publication.yml  the "Add or tag a publication" form
 .github/workflows/add-publication.yml       runs when that form is submitted
