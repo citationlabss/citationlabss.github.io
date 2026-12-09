@@ -1,7 +1,7 @@
 name: Sync Publications
 
 # Manual "Run workflow" button under the Actions tab, plus a weekly
-# auto-run so the list stays fresh without anyone needing to click it.
+# auto-run every Monday.
 on:
   workflow_dispatch:
   schedule:
@@ -9,23 +9,26 @@ on:
 
 permissions:
   contents: write
+  issues: write
+
+concurrency:
+  group: publications-data
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
 
       - name: Fetch publications from ORCID
         run: python scripts/fetch_orcid.py
 
-      - name: Commit updated publications.json if changed
+      - name: Commit if changed
         run: |
           git config user.name "citation-labs-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -35,4 +38,14 @@ jobs:
           else
             git commit -m "Sync publications from ORCID"
             git push
+          fi
+
+      - name: Open an issue listing new papers that need lab tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f new_untagged.md ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "New publications from ORCID need lab tags" \
+              --body-file new_untagged.md
           fi
