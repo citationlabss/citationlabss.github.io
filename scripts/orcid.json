@@ -1,0 +1,4 @@
+{
+  "_readme": "ORCID iD(s) to sync from. Use \"orcid\" for one, or \"orcids\": [\"...\", \"...\"] for several (e.g. every team member). Duplicates across profiles are skipped automatically.",
+  "orcid": "0000-0001-8787-6416"
+}
