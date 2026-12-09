@@ -47,10 +47,13 @@ a:hover{color:var(--gold);}
 .search input:focus{outline:none;border-color:var(--navy);background:#fff;}
 .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);}
 @media (max-width:760px){
-  .nav .wrap{gap:14px;padding:0 16px;}
-  .nav-links{display:none;}
+  /* Phones: name + search on the first row, section links on a second row */
+  .nav .wrap{flex-wrap:wrap;height:auto;gap:0 14px;padding:10px 16px 0;}
   .search{flex:1;max-width:220px;}
   .search input{width:100%;}
+  .nav-links{order:3;width:100%;gap:0;margin-top:8px;border-top:1px solid var(--rule);}
+  .nav-links a{flex:1;text-align:center;padding:9px 0 10px;font-size:15px;color:var(--ink);}
+  section.block{scroll-margin-top:104px;}
 }
 
 /* ---------- Hero ---------- */
@@ -184,7 +187,7 @@ footer a{color:var(--muted);}
       <svg id="map" viewBox="0 0 640 520" role="img" aria-labelledby="map-title">
         <title id="map-title">Map of our research: each dot is a paper, linked to the research areas it belongs to.</title>
       </svg>
-      <p class="map-caption" id="map-caption" aria-live="polite">Click on any lab from the map to see our research.</p>
+      <p class="map-caption" id="map-caption" aria-live="polite">Click on a lab to see our research.</p>
     </div>
   </div>
 </header>
@@ -196,7 +199,7 @@ footer a{color:var(--muted);}
       <div id="lab-highlight" class="highlight" hidden></div>
       <div id="pub-heading">
         <h2>Publications</h2>
-        <p class="section-intro">Click on a lab in the map above to see its research.</p>
+        <p class="section-intro">Click on a lab in the map above to see its research. Names of lab members are in bold.</p>
       </div>
       <div id="pub-list"><p class="empty">Loading publications…</p></div>
       <p class="no-results" id="pub-none">No publications match. Clear the search or choose another area.</p>
