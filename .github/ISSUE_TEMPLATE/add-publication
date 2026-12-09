@@ -1,0 +1,59 @@
+name: Add or tag a publication
+description: Put a paper on the website. Paste the DOI and tick the labs - the rest is filled in automatically.
+title: "Add publication"
+labels: ["publication"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Quickest way:** paste the DOI, tick the labs, press *Submit*. Title, authors, year and journal are fetched for you.
+        No DOI? Leave it empty and fill in the boxes below by hand.
+        Already on the site (or came in from ORCID)? Use its DOI or exact title — the labs you tick here will **replace** its current labs.
+  - type: input
+    id: doi
+    attributes:
+      label: DOI
+      description: e.g. 10.1007/s11192-025-05527-4 (a https://doi.org/... link is fine too)
+  - type: checkboxes
+    id: labs
+    attributes:
+      label: Labs
+      description: Which lab section(s) should list this paper? Tick at least one.
+      options:
+        - label: Altmetrics
+        - label: Citation Context Analysis
+        - label: Citation Inequality / Concentration / Skewness
+        - label: Citation Trends
+        - label: Content Analysis
+        - label: Conventional Citation Impact Metrics
+        - label: Interdisciplinarity
+        - label: Research Evaluation
+        - label: Research Ethics and Integrity
+  - type: markdown
+    attributes:
+      value: "---\n**Optional** — only needed if there's no DOI, or to override what was looked up."
+  - type: input
+    id: title
+    attributes:
+      label: Title
+  - type: textarea
+    id: authors
+    attributes:
+      label: Authors
+      description: One per line, in order.
+      placeholder: |
+        Devanath P R
+        Rupesh Kumar A
+  - type: input
+    id: year
+    attributes:
+      label: Year
+  - type: input
+    id: venue
+    attributes:
+      label: Journal / venue
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: Where "View →" should go. Defaults to the DOI link.
