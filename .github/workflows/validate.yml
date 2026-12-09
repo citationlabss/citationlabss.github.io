@@ -1,10 +1,21 @@
 name: Check publications data
 
+# Runs on every change to the data. If the check passes on the main
+# branch, the publication list inside index.html (what Google reads)
+# is rebuilt and saved too - so hand edits to publications.json show up
+# in search results as well.
 on:
   push:
-    paths: ["data/**", "scripts/**"]
+    paths: ["data/**", "scripts/**", "index.html"]
   pull_request:
-    paths: ["data/**", "scripts/**"]
+    paths: ["data/**", "scripts/**", "index.html"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publications-data
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -14,4 +25,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - run: python scripts/validate.py
+
+      - name: Check publications.json
+        run: python scripts/validate.py
+
+      - name: Rebuild the publication list Google reads
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          python scripts/build_static.py
+          git config user.name "citation-labs-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Already up to date."
+          else
+            git commit -m "Rebuild publication list for search engines"
+            git push
+          fi

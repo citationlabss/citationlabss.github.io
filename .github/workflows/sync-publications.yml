@@ -32,7 +32,8 @@ jobs:
         run: |
           git config user.name "citation-labs-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/publications.json
+          python scripts/build_static.py
+          git add data/publications.json index.html sitemap.xml
           if git diff --cached --quiet; then
             echo "No publication changes."
           else
