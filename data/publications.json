@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T05:31:58+00:00",
+  "generated_at": "2026-12-09T06:37:12+00:00",
   "publications": [
     {
       "key": "gender-disparity-in-library-and-information-science-research-a-decadal-analysis-of-lead-authorship-and-citation-impact::2026",
@@ -45,6 +45,25 @@
       "url": "https://doi.org/10.59231/sari7959",
       "labs": [
         "context"
+      ]
+    },
+    {
+      "key": "10.1007/s11192-026-05861-1",
+      "title": "Explaining the gender citation gap: the role of research orientation",
+      "authors": [
+        "Lin Zhang",
+        "Zhenyu Gou",
+        "Mengjia Wu",
+        "Yi Zhang",
+        "Yi Bu",
+        "Gunnar Sivertsen"
+      ],
+      "year": "2026",
+      "venue": "Scientometrics",
+      "doi": "10.1007/s11192-026-05861-1",
+      "url": "https://doi.org/10.1007/s11192-026-05861-1",
+      "labs": [
+        "trends"
       ]
     },
     {
